@@ -1,7 +1,6 @@
 package ru.netology.dz_nosql.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ru.netology.dz_nosql.model.User;
 import ru.netology.dz_nosql.repozitory.UserRepository;
