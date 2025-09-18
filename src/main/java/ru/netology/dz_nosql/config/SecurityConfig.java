@@ -3,32 +3,44 @@ package ru.netology.dz_nosql.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
-@EnableWebSecurity
+//@EnableWebSecurity
+@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true, jsr250Enabled = true)
 @Configuration
 public class SecurityConfig {
+
+    @Bean // шифруем пароли через отдельный бин
+    public PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
 
     @Bean
     public UserDetailsService userDetailsService() { // Сервер авторизации
         UserDetails admin = User.builder()
                 .username("admin")
                 .password("{noop}admin") // {noop} без шифрования для теста
-                .roles("ADMIN") // ROLE_ роли придумываем сами согласно своего проекта
+                .roles("READ", "WRITE", "DELETE") // ROLE_ роли придумываем сами согласно своего проекта
                 .build();
 
         UserDetails user = User.builder()
                 .username("user")
                 .password("{noop}user")
-                .roles("USER")
+                .roles("READ")
+                .build();
+
+        UserDetails auditor = User.builder()
+                .username("auditor")
+                .password("{noop}auditor")
+                .roles("READ", "WRITE")
                 .build();
 
         return new InMemoryUserDetailsManager(admin, user);
@@ -44,10 +56,5 @@ public class SecurityConfig {
 
         return http.build();
     }
-
-//    @Bean
-//    public PasswordEncoder passwordEncoder() {
-//        return new BCryptPasswordEncoder();
-//    }
 
 }
